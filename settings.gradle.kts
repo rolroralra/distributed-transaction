@@ -6,7 +6,7 @@ include(
     ":server:product",
     ":server:point",
     ":common-module:common",
-    ":common-module:common-lock",
+    ":common-module:common-redis-lock",
     ":common-module:common-optimistic-lock-retry"
 )
 

@@ -3,7 +3,7 @@ version = "0.0.1-SNAPSHOT"
 
 dependencies {
     implementation(project(":common-module:common"))
-    implementation(project(":common-module:common-lock"))
+    implementation(project(":common-module:common-redis-lock"))
 
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-aop")
