@@ -5,7 +5,6 @@ import com.example.monolithic.point.infrastructure.PointRepository;
 import com.example.monolithic.product.domain.Product;
 import com.example.monolithic.product.infrastructure.ProductRepository;
 import jakarta.annotation.PostConstruct;
-import org.springframework.stereotype.Component;
 
 //@Component
 public class TestDataCreator {

@@ -18,7 +18,7 @@ public class ProductService {
     @Transactional
     public Long buy(Long productId, Long quantity) {
         Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new NotFoundException(Product.class));
+            .orElseThrow(() -> new NotFoundException(Product.class));
 
         Long totalPrice = product.calculatePrice(quantity);
         product.buy(quantity);

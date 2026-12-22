@@ -37,8 +37,8 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
- * 실제 MySQL / Redis(Testcontainers) 위에서 주문 API 를 MockMvc 로 호출하는 통합 테스트.
- * 스키마/초기 데이터는 application.yml 의 spring.sql.init 설정(common 모듈의 sql/mysql/*.sql)으로 적재된다.
+ * 실제 MySQL / Redis(Testcontainers) 위에서 주문 API 를 MockMvc 로 호출하는 통합 테스트. 스키마/초기 데이터는 application.yml
+ * 의 spring.sql.init 설정(common 모듈의 sql/mysql/*.sql)으로 적재된다.
  */
 @Testcontainers
 @SpringBootTest
@@ -53,12 +53,13 @@ class OrderApiIntegrationTest {
 
     @Container
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0")
-            .withDatabaseName("commerce_example")
-            .withUsername("root")
-            .withPassword("test");
+        .withDatabaseName("commerce_example")
+        .withUsername("root")
+        .withPassword("test");
 
     @Container
-    static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7-alpine").withExposedPorts(6379);
+    static final GenericContainer<?> REDIS = new GenericContainer<>(
+        "redis:7-alpine").withExposedPorts(6379);
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
@@ -83,7 +84,8 @@ class OrderApiIntegrationTest {
         jdbcTemplate.execute("DELETE FROM order_items");
         jdbcTemplate.execute("DELETE FROM orders");
         jdbcTemplate.update("UPDATE products SET quantity = ?", INITIAL_STOCK);
-        jdbcTemplate.update("UPDATE points SET amount = ? WHERE user_id = ?", INITIAL_POINT, USER_ID);
+        jdbcTemplate.update("UPDATE points SET amount = ? WHERE user_id = ?", INITIAL_POINT,
+            USER_ID);
     }
 
     @Nested
@@ -96,9 +98,10 @@ class OrderApiIntegrationTest {
 
             assertThat(orderStatus(orderId)).isEqualTo("CREATED");
             assertThat(jdbcTemplate.queryForList(
-                    "SELECT product_id, quantity FROM order_items WHERE order_id = ? ORDER BY product_id", orderId))
-                    .extracting(row -> List.of(row.get("product_id"), row.get("quantity")))
-                    .containsExactly(List.of(1L, 2L), List.of(2L, 3L));
+                "SELECT product_id, quantity FROM order_items WHERE order_id = ? ORDER BY product_id",
+                orderId))
+                .extracting(row -> List.of(row.get("product_id"), row.get("quantity")))
+                .containsExactly(List.of(1L, 2L), List.of(2L, 3L));
         }
 
         @Test
@@ -123,7 +126,8 @@ class OrderApiIntegrationTest {
             assertThat(orderStatus(orderId)).isEqualTo("COMPLETED");
             assertThat(stock(1L)).isEqualTo(INITIAL_STOCK - 2);
             assertThat(stock(2L)).isEqualTo(INITIAL_STOCK - 3);
-            assertThat(point()).isEqualTo(INITIAL_POINT - (2 * PRODUCT_1_PRICE + 3 * PRODUCT_2_PRICE));
+            assertThat(point()).isEqualTo(
+                INITIAL_POINT - (2 * PRODUCT_1_PRICE + 3 * PRODUCT_2_PRICE));
             assertThat(redisTemplate.hasKey(lockKey(orderId))).isFalse();
         }
 
@@ -143,8 +147,8 @@ class OrderApiIntegrationTest {
             long notExistOrderId = 999_999L;
 
             assertThatThrownBy(() -> placeOrder(notExistOrderId))
-                    .isInstanceOf(ServletException.class)
-                    .hasMessageContaining("%s not found", Order.class.getSimpleName());
+                .isInstanceOf(ServletException.class)
+                .hasMessageContaining("%s not found", Order.class.getSimpleName());
 
             assertThat(redisTemplate.hasKey(lockKey(notExistOrderId))).isFalse();
         }
@@ -154,8 +158,8 @@ class OrderApiIntegrationTest {
             long orderId = createOrder(2L, 51L); // 51 * 200 = 10,200 > 10,000
 
             assertThatThrownBy(() -> placeOrder(orderId))
-                    .isInstanceOf(ServletException.class)
-                    .hasRootCauseMessage("잔액이 부족합니다.");
+                .isInstanceOf(ServletException.class)
+                .hasRootCauseMessage("잔액이 부족합니다.");
 
             assertThat(orderStatus(orderId)).isEqualTo("CREATED");
             assertThat(stock(2L)).isEqualTo(INITIAL_STOCK);
@@ -184,7 +188,9 @@ class OrderApiIntegrationTest {
 
     // ---------- helpers ----------
 
-    /** productId, quantity 쌍을 순서대로 받아 주문을 생성하고 orderId 를 반환한다. */
+    /**
+     * productId, quantity 쌍을 순서대로 받아 주문을 생성하고 orderId 를 반환한다.
+     */
     private long createOrder(long... productIdAndQuantity) throws Exception {
         StringBuilder items = new StringBuilder();
         for (int i = 0; i < productIdAndQuantity.length; i += 2) {
@@ -192,13 +198,13 @@ class OrderApiIntegrationTest {
                 items.append(',');
             }
             items.append("{\"productId\":%d,\"quantity\":%d}"
-                    .formatted(productIdAndQuantity[i], productIdAndQuantity[i + 1]));
+                .formatted(productIdAndQuantity[i], productIdAndQuantity[i + 1]));
         }
 
         String response = postJson("/order", "{\"orderItems\":[" + items + "]}")
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.orderId").isNumber())
-                .andReturn().getResponse().getContentAsString();
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.orderId").isNumber())
+            .andReturn().getResponse().getContentAsString();
 
         return ((Number) JsonPath.read(response, "$.orderId")).longValue();
     }
@@ -209,20 +215,23 @@ class OrderApiIntegrationTest {
 
     private ResultActions postJson(String url, String body) throws Exception {
         return mockMvc.perform(post(url)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(body));
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(body));
     }
 
     private String orderStatus(long orderId) {
-        return jdbcTemplate.queryForObject("SELECT status FROM orders WHERE id = ?", String.class, orderId);
+        return jdbcTemplate.queryForObject("SELECT status FROM orders WHERE id = ?", String.class,
+            orderId);
     }
 
     private long stock(long productId) {
-        return jdbcTemplate.queryForObject("SELECT quantity FROM products WHERE id = ?", Long.class, productId);
+        return jdbcTemplate.queryForObject("SELECT quantity FROM products WHERE id = ?", Long.class,
+            productId);
     }
 
     private long point() {
-        return jdbcTemplate.queryForObject("SELECT amount FROM points WHERE user_id = ?", Long.class, USER_ID);
+        return jdbcTemplate.queryForObject("SELECT amount FROM points WHERE user_id = ?",
+            Long.class, USER_ID);
     }
 
     private static String lockKey(long orderId) {

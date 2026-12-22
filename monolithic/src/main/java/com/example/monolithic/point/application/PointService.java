@@ -1,8 +1,8 @@
 package com.example.monolithic.point.application;
 
+import com.example.common.exception.NotFoundException;
 import com.example.monolithic.point.domain.Point;
 import com.example.monolithic.point.infrastructure.PointRepository;
-import com.example.common.exception.NotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

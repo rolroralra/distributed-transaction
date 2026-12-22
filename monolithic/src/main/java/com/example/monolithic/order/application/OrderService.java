@@ -10,11 +10,10 @@ import com.example.monolithic.order.infrastructure.OrderItemRepository;
 import com.example.monolithic.order.infrastructure.OrderRepository;
 import com.example.monolithic.point.application.PointService;
 import com.example.monolithic.product.application.ProductService;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @Slf4j
@@ -26,10 +25,10 @@ public class OrderService {
     private final ProductService productService;
 
     public OrderService(
-            OrderRepository orderRepository,
-            OrderItemRepository orderItemRepository,
-            PointService pointService,
-            ProductService productService
+        OrderRepository orderRepository,
+        OrderItemRepository orderItemRepository,
+        PointService pointService,
+        ProductService productService
     ) {
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
@@ -41,9 +40,9 @@ public class OrderService {
     public CreateOrderResult createOrder(CreateOrderCommand command) {
         Order order = orderRepository.save(new Order());
         List<OrderItem> orderItems = command.orderItems()
-                .stream()
-                .map(item -> new OrderItem(order.getId(), item.productId(), item.quantity()))
-                .toList();
+            .stream()
+            .map(item -> new OrderItem(order.getId(), item.productId(), item.quantity()))
+            .toList();
 
         orderItemRepository.saveAll(orderItems);
 
@@ -53,7 +52,7 @@ public class OrderService {
     @Transactional
     public void placeOrder(PlaceOrderCommand command) throws InterruptedException {
         Order order = orderRepository.findById(command.orderId())
-                .orElseThrow(() -> new NotFoundException(Order.class));
+            .orElseThrow(() -> new NotFoundException(Order.class));
 
         if (order.getStatus() == Order.OrderStatus.COMPLETED) {
             return;
