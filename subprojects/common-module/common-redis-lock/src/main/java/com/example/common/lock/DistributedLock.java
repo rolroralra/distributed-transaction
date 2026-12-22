@@ -10,12 +10,16 @@ import java.util.concurrent.TimeUnit;
 /**
  * 메서드 실행 전후로 Redis 분산 락을 획득/해제한다.
  *
- * <pre>
- * &#64;DistributedLock(key = "'order:monolithic:' + #request.orderId()")
- * public void placeOrder(PlaceOrderRequest request) { ... }
+ * <pre>{@code
+ * @DistributedLock(key = "'order:monolithic:' + #request.orderId()")
+ * public void placeOrder(PlaceOrderRequest request) { ... }}</pre>
  *
+ *
+ * <pre>{@code
  * // 최대 3초 대기, 획득 후 10초가 지나면 락 자동 만료
- * &#64;DistributedLock(key = "'order:' + #request.orderId()", waitTime = 3, leaseTime = 10)
+ * @DistributedLock(key = "'order:' + #request.orderId()", waitTime = 3, leaseTime = 10)
+ * }</pre>
+ * &#64;
  * </pre>
  */
 @Target(ElementType.METHOD)

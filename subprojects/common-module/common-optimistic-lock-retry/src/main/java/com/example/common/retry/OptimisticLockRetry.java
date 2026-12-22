@@ -18,14 +18,16 @@ import org.springframework.orm.ObjectOptimisticLockingFailureException;
  * {@code @Transactional} 과 함께 붙여도 된다. 트랜잭션 활성 여부는 검사하지 않으므로, 이미 시작된 바깥 트랜잭션
  * 안에서 호출되어도 재시도한다(이 경우 같은 영속성 컨텍스트/트랜잭션을 공유하므로 재시도 효과는 호출 구조에 따라 다르다).
  *
- * <pre>
- * &#64;OptimisticLockRetry
- * &#64;Transactional
+ * <pre>{@code
+ * @OptimisticLockRetry
+ * @Transactional
  * public void decrease(Long productId, Long quantity) { ... }
+ * }</pre>
  *
+ * <pre>{@code
  * // 최대 5번 시도, 시도 사이 100ms 대기
- * &#64;OptimisticLockRetry(maxAttempts = 5, backoff = 100)
- * </pre>
+ * @OptimisticLockRetry(maxAttempts = 5, backoff = 100)
+ * }</pre>
  */
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
