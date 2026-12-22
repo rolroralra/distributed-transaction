@@ -1,0 +1,75 @@
+### MSA API 테스트 (IntelliJ HTTP Client) - 분산 트랜잭션 없음
+#
+# 사전 준비
+# 1. docker compose -f docker/docker-compose.yml up -d   (MySQL, Redis)
+# 2. point(8081), product(8082), order(8080) 애플리케이션 실행
+#    - DB(point_example, product_example, order_example)는 없으면 자동 생성
+#    - ddl-auto: create + data.sql 이므로 재시작할 때마다 데이터가 초기화됨
+#      points   : userId=1, amount=10000
+#      products : id=1 (quantity=100, price=100), id=2 (quantity=100, price=200)
+# 3. 위에서부터 순서대로 실행
+
+@order = http://localhost:8080
+@product = http://localhost:8082
+@point = http://localhost:8081
+
+### 1. 주문 생성
+POST {{order}}/order
+Content-Type: application/json
+
+{
+  "orderItems": [
+    { "productId": 1, "quantity": 1 },
+    { "productId": 2, "quantity": 2 }
+  ]
+}
+
+> {% client.global.set("orderId", response.body.orderId); %}
+
+### 2. 주문 결제 (order → product 재고 차감 → point 사용 → 주문 완료)
+POST {{order}}/order/place
+Content-Type: application/json
+
+{
+  "orderId": {{orderId}}
+}
+
+### 3. 상태 확인
+GET {{order}}/order/{{orderId}}
+
+###
+GET {{product}}/product/2
+
+###
+GET {{point}}/point/1
+
+
+# ===== 분산 트랜잭션이 없어서 생기는 불일치 재현 =====
+# 상품 2 x 60개 = 12,000원 > 잔액 → product 재고 차감은 커밋됐지만 point 사용은 실패
+# 결과: 주문 CREATED, 포인트 그대로, 재고만 60개 감소 (보상 처리 없음)
+
+### 4. 잔액을 초과하는 주문 생성
+POST {{order}}/order
+Content-Type: application/json
+
+{
+  "orderItems": [
+    { "productId": 2, "quantity": 60 }
+  ]
+}
+
+> {% client.global.set("overOrderId", response.body.orderId); %}
+
+### 5. 결제 → 409 POINT_FAILED
+POST {{order}}/order/place
+Content-Type: application/json
+
+{
+  "orderId": {{overOrderId}}
+}
+
+### 6. 재고는 이미 차감됨 (분산 트랜잭션이 없어서 생기는 불일치 재현)
+GET {{product}}/product/2
+
+### 7. 주문은 CREATED 그대로
+GET {{order}}/order/{{overOrderId}}
