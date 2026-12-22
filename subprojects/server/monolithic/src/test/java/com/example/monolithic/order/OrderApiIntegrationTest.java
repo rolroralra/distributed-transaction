@@ -6,6 +6,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.common.test.container.EnableMySQLContainer;
+import com.example.common.test.container.EnableRedisContainer;
 import com.example.monolithic.order.domain.Order;
 import com.jayway.jsonpath.JsonPath;
 import jakarta.servlet.ServletException;
@@ -28,22 +30,17 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
-import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.MySQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
  * 실제 MySQL / Redis(Testcontainers) 위에서 주문 API 를 MockMvc 로 호출하는 통합 테스트. 스키마/초기 데이터는 application.yml
  * 의 spring.sql.init 설정(common 모듈의 sql/mysql/*.sql)으로 적재된다.
  */
-@Testcontainers
 @SpringBootTest
 @AutoConfigureMockMvc
+@EnableMySQLContainer
+@EnableRedisContainer
 class OrderApiIntegrationTest {
 
     private static final long USER_ID = 1L;
@@ -51,25 +48,6 @@ class OrderApiIntegrationTest {
     private static final long INITIAL_STOCK = 100L;
     private static final long PRODUCT_1_PRICE = 100L;
     private static final long PRODUCT_2_PRICE = 200L;
-
-    @Container
-    static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0")
-        .withDatabaseName("commerce_example")
-        .withUsername("root")
-        .withPassword("test");
-
-    @Container
-    static final GenericContainer<?> REDIS = new GenericContainer<>(
-        "redis:7-alpine").withExposedPorts(6379);
-
-    @DynamicPropertySource
-    static void properties(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
-        registry.add("spring.datasource.username", MYSQL::getUsername);
-        registry.add("spring.datasource.password", MYSQL::getPassword);
-        registry.add("spring.data.redis.host", REDIS::getHost);
-        registry.add("spring.data.redis.port", () -> REDIS.getMappedPort(6379));
-    }
 
     @Autowired
     MockMvc mockMvc;

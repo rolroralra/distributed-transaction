@@ -17,7 +17,7 @@ dependencies {
     annotationProcessor("org.springframework.boot:spring-boot-configuration-processor")
 
     // spring-boot-starter-test / junit-platform-launcher 는 루트 subprojects 블록에서 추가된다.
-    testImplementation("org.testcontainers:junit-jupiter")
+    testImplementation(testFixtures(project(":common-module:common-test")))
 }
 
 // 루트 build.gradle.kts 에서 모든 프로젝트의 jar 를 비활성화하므로,

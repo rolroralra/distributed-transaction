@@ -15,8 +15,7 @@ dependencies {
 
     runtimeOnly("com.mysql:mysql-connector-j")
 
-    testImplementation("org.testcontainers:junit-jupiter")
-    testImplementation("org.testcontainers:mysql")
+    testImplementation(testFixtures(project(":common-module:common-test")))
 }
 
 tasks.bootJar {

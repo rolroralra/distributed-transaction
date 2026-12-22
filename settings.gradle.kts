@@ -7,7 +7,8 @@ include(
     ":server:point",
     ":common-module:common",
     ":common-module:common-redis-lock",
-    ":common-module:common-optimistic-lock-retry"
+    ":common-module:common-optimistic-lock-retry",
+    ":common-module:common-test"
 )
 
 pluginManagement {
