@@ -39,6 +39,7 @@ public class DistributedLockAspect {
         if (distributedLock == null) {
             throw new IllegalStateException("@DistributedLock 을 찾을 수 없습니다. method=" + method);
         }
+        validateLeaseTime(method, distributedLock.leaseTime());
         String key = resolveKey(joinPoint, method, distributedLock.key());
 
         boolean acquired = acquire(key, distributedLock);
@@ -55,10 +56,19 @@ public class DistributedLockAspect {
 
     private boolean acquire(String key, DistributedLock distributedLock) {
         try {
-            return redisLockService.tryLock(key, distributedLock.waitTime(), distributedLock.timeUnit());
+            return redisLockService.tryLock(
+                    key, distributedLock.waitTime(), distributedLock.leaseTime(), distributedLock.timeUnit());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new LockAcquisitionException(key, e);
+        }
+    }
+
+    private void validateLeaseTime(Method method, long leaseTime) {
+        if (leaseTime != RedisLockService.DEFAULT_LEASE_TIME && leaseTime <= 0) {
+            throw new IllegalArgumentException(
+                    "DistributedLock leaseTime 은 0 보다 크거나 -1(기본값) 이어야 합니다. leaseTime=" + leaseTime
+                            + ", method=" + method);
         }
     }
 

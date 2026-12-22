@@ -114,7 +114,7 @@ class OrderControllerTest {
                 """)
                 .andExpect(status().isOk());
 
-            verify(redisLockService, never()).tryLock(any(), anyLong(), any());
+            verify(redisLockService, never()).tryLock(any(), anyLong(), anyLong(), any());
         }
 
         @Test
@@ -142,7 +142,7 @@ class OrderControllerTest {
 
         @Test
         void 주문ID_기반_키로_락을_잡고_결제를_수행한_뒤_락을_해제한다() throws Exception {
-            when(redisLockService.tryLock(LOCK_KEY_PREFIX + 1, 3L, TimeUnit.SECONDS)).thenReturn(
+            when(redisLockService.tryLock(LOCK_KEY_PREFIX + 1, 3L, RedisLockService.DEFAULT_LEASE_TIME, TimeUnit.SECONDS)).thenReturn(
                 true);
 
             postJson("/order/place", """
@@ -157,7 +157,7 @@ class OrderControllerTest {
 
         @Test
         void 락_획득에_실패하면_결제를_수행하지_않는다() throws Exception {
-            when(redisLockService.tryLock(any(), anyLong(), any())).thenReturn(false);
+            when(redisLockService.tryLock(any(), anyLong(), anyLong(), any())).thenReturn(false);
 
             // 전역 예외 핸들러가 없으므로 예외가 ServletException 으로 감싸져 전파된다.
             assertThatThrownBy(() -> postJson("/order/place", """
@@ -172,7 +172,7 @@ class OrderControllerTest {
 
         @Test
         void 결제_중_예외가_발생해도_락을_해제한다() throws Exception {
-            when(redisLockService.tryLock(any(), anyLong(), any())).thenReturn(true);
+            when(redisLockService.tryLock(any(), anyLong(), anyLong(), any())).thenReturn(true);
             doThrow(new RuntimeException("주문정보가 존재하지 않습니다."))
                 .when(orderService).placeOrder(any());
 
@@ -190,7 +190,7 @@ class OrderControllerTest {
             postJson("/order/place", "{ invalid json")
                 .andExpect(status().isBadRequest());
 
-            verify(redisLockService, never()).tryLock(any(), anyLong(), any());
+            verify(redisLockService, never()).tryLock(any(), anyLong(), anyLong(), any());
             verify(orderService, never()).placeOrder(any());
         }
     }

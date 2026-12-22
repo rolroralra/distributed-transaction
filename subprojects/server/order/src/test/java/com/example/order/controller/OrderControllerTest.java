@@ -92,7 +92,7 @@ class OrderControllerTest {
 
     @Test
     void 주문ID_기반_키로_락을_잡고_결제한_뒤_락을_해제한다() throws Exception {
-        when(redisLockService.tryLock(LOCK_KEY, 3L, TimeUnit.SECONDS)).thenReturn(true);
+        when(redisLockService.tryLock(LOCK_KEY, 3L, RedisLockService.DEFAULT_LEASE_TIME, TimeUnit.SECONDS)).thenReturn(true);
 
         placeOrder().andExpect(status().isOk());
 
@@ -105,12 +105,12 @@ class OrderControllerTest {
         postJson("/order/place", "{}")
             .andExpect(status().isBadRequest());
 
-        verify(redisLockService, never()).tryLock(any(), anyLong(), any());
+        verify(redisLockService, never()).tryLock(any(), anyLong(), anyLong(), any());
     }
 
     @Test
     void 락_획득에_실패하면_409를_반환한다() throws Exception {
-        when(redisLockService.tryLock(any(), anyLong(), any())).thenReturn(false);
+        when(redisLockService.tryLock(any(), anyLong(), anyLong(), any())).thenReturn(false);
 
         placeOrder()
             .andExpect(status().isConflict())
@@ -121,7 +121,7 @@ class OrderControllerTest {
 
     @Test
     void 외부_서비스가_거절하면_409와_실패한_서비스를_반환한다() throws Exception {
-        when(redisLockService.tryLock(any(), anyLong(), any())).thenReturn(true);
+        when(redisLockService.tryLock(any(), anyLong(), anyLong(), any())).thenReturn(true);
         doThrow(new ExternalServiceException("point", HttpStatus.CONFLICT, "잔액이 부족합니다.", null))
             .when(orderService).placeOrder(any());
 
@@ -135,7 +135,7 @@ class OrderControllerTest {
 
     @Test
     void 외부_서비스가_5xx_면_502를_반환한다() throws Exception {
-        when(redisLockService.tryLock(any(), anyLong(), any())).thenReturn(true);
+        when(redisLockService.tryLock(any(), anyLong(), anyLong(), any())).thenReturn(true);
         doThrow(new ExternalServiceException("product", HttpStatus.INTERNAL_SERVER_ERROR, "error", null))
             .when(orderService).placeOrder(any());
 
@@ -144,7 +144,7 @@ class OrderControllerTest {
 
     @Test
     void 외부_서비스에_연결할_수_없으면_503을_반환한다() throws Exception {
-        when(redisLockService.tryLock(any(), anyLong(), any())).thenReturn(true);
+        when(redisLockService.tryLock(any(), anyLong(), anyLong(), any())).thenReturn(true);
         doThrow(new ExternalServiceException("product", null, "서비스에 연결할 수 없습니다.", null))
             .when(orderService).placeOrder(any());
 

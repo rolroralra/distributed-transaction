@@ -12,7 +12,7 @@ import org.springframework.data.redis.core.script.RedisScript;
 /**
  * Lettuce(StringRedisTemplate) 기반 SET NX + spin lock 구현.
  * - 값에 "인스턴스ID:스레드ID" 토큰을 저장하고, 해제 시 Lua 스크립트로 토큰이 같을 때만 삭제한다.
- * - 고정 leaseTime 으로 TTL 을 걸며 자동 연장(watchdog)은 하지 않는다.
+ * - leaseTime(미지정 시 설정값 기본 leaseTime)으로 TTL 을 걸며 자동 연장(watchdog)은 하지 않는다.
  *   작업이 leaseTime 보다 오래 걸리면 락이 먼저 풀릴 수 있다.
  * - 재진입을 지원하지 않는다.
  */
@@ -25,26 +25,28 @@ public class LettuceLockService implements RedisLockService {
 
     private final String instanceId = UUID.randomUUID().toString();
     private final StringRedisTemplate stringRedisTemplate;
-    private final Duration leaseTime;
+    private final Duration defaultLeaseTime;
     private final Duration retryInterval;
 
     public LettuceLockService(
             StringRedisTemplate stringRedisTemplate,
-            Duration leaseTime,
+            Duration defaultLeaseTime,
             Duration retryInterval
     ) {
         this.stringRedisTemplate = stringRedisTemplate;
-        this.leaseTime = leaseTime;
+        this.defaultLeaseTime = defaultLeaseTime;
         this.retryInterval = retryInterval;
     }
 
     @Override
-    public boolean tryLock(String key, long waitTime, TimeUnit timeUnit) throws InterruptedException {
+    public boolean tryLock(String key, long waitTime, long leaseTime, TimeUnit timeUnit)
+            throws InterruptedException {
         String token = ownerToken();
+        Duration ttl = resolveLeaseTime(leaseTime, timeUnit);
         long deadline = System.nanoTime() + timeUnit.toNanos(waitTime);
 
         while (true) {
-            if (acquire(key, token)) {
+            if (acquire(key, token, ttl)) {
                 return true;
             }
             if (System.nanoTime() >= deadline) {
@@ -59,8 +61,15 @@ public class LettuceLockService implements RedisLockService {
         stringRedisTemplate.execute(RELEASE_SCRIPT, List.of(key), ownerToken());
     }
 
-    private boolean acquire(String key, String token) {
-        return Boolean.TRUE.equals(stringRedisTemplate.opsForValue().setIfAbsent(key, token, leaseTime));
+    private Duration resolveLeaseTime(long leaseTime, TimeUnit timeUnit) {
+        if (leaseTime == DEFAULT_LEASE_TIME) {
+            return defaultLeaseTime;
+        }
+        return Duration.of(leaseTime, timeUnit.toChronoUnit());
+    }
+
+    private boolean acquire(String key, String token, Duration ttl) {
+        return Boolean.TRUE.equals(stringRedisTemplate.opsForValue().setIfAbsent(key, token, ttl));
     }
 
     private String ownerToken() {

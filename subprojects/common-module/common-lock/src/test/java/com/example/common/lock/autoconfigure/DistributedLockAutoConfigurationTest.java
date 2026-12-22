@@ -109,7 +109,7 @@ class DistributedLockAutoConfigurationTest {
     private static final class NoopLockService implements RedisLockService {
 
         @Override
-        public boolean tryLock(String key, long waitTime, TimeUnit timeUnit) {
+        public boolean tryLock(String key, long waitTime, long leaseTime, TimeUnit timeUnit) {
             return true;
         }
 

@@ -52,6 +52,16 @@ class DistributedLockAspectTest {
         public void fail(Request request) {
             throw new IllegalStateException("boom");
         }
+
+        @DistributedLock(key = "'order:lease:' + #request.orderId()", waitTime = 2, leaseTime = 10)
+        public void withLeaseTime(Request request) {
+            calls++;
+        }
+
+        @DistributedLock(key = "'order:lease:' + #request.orderId()", leaseTime = 0)
+        public void invalidLeaseTime(Request request) {
+            calls++;
+        }
     }
 
     @Configuration
@@ -78,7 +88,8 @@ class DistributedLockAspectTest {
 
     @Test
     void SpEL_키로_락을_잡고_실행후_해제한다() throws Exception {
-        when(redisLockService.tryLock("order:monolithic:1", 5L, TimeUnit.SECONDS)).thenReturn(true);
+        when(redisLockService.tryLock("order:monolithic:1", 5L, RedisLockService.DEFAULT_LEASE_TIME, TimeUnit.SECONDS))
+                .thenReturn(true);
 
         String result = lockedTarget.run(new Request(1L));
 
@@ -89,7 +100,7 @@ class DistributedLockAspectTest {
 
     @Test
     void 락_획득_실패시_메서드를_실행하지_않고_예외를_던진다() throws Exception {
-        when(redisLockService.tryLock(any(), anyLong(), any())).thenReturn(false);
+        when(redisLockService.tryLock(any(), anyLong(), anyLong(), any())).thenReturn(false);
 
         assertThatThrownBy(() -> lockedTarget.run(new Request(1L)))
                 .isInstanceOf(LockAcquisitionException.class);
@@ -100,11 +111,31 @@ class DistributedLockAspectTest {
 
     @Test
     void 메서드가_예외를_던져도_락을_해제한다() throws Exception {
-        when(redisLockService.tryLock(eq("order:monolithic:2"), eq(3L), eq(TimeUnit.SECONDS))).thenReturn(true);
+        when(redisLockService.tryLock(eq("order:monolithic:2"), eq(3L), anyLong(), eq(TimeUnit.SECONDS))).thenReturn(true);
 
         assertThatThrownBy(() -> lockedTarget.fail(new Request(2L)))
                 .isInstanceOf(IllegalStateException.class);
 
         verify(redisLockService).releaseLock("order:monolithic:2");
+    }
+
+    @Test
+    void leaseTime_을_지정하면_구현체에_그대로_전달한다() throws Exception {
+        when(redisLockService.tryLock("order:lease:1", 2L, 10L, TimeUnit.SECONDS)).thenReturn(true);
+
+        lockedTarget.withLeaseTime(new Request(1L));
+
+        assertThat(lockedTarget.calls()).isEqualTo(1);
+        verify(redisLockService).releaseLock("order:lease:1");
+    }
+
+    @Test
+    void leaseTime_이_0_이면_락을_시도하지_않고_예외를_던진다() throws Exception {
+        assertThatThrownBy(() -> lockedTarget.invalidLeaseTime(new Request(1L)))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("leaseTime");
+
+        assertThat(lockedTarget.calls()).isZero();
+        verify(redisLockService, never()).tryLock(any(), anyLong(), anyLong(), any());
     }
 }
