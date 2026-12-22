@@ -15,6 +15,11 @@ dependencies {
     testFixturesApi("org.springframework:spring-test")
     testFixturesApi("org.testcontainers:testcontainers")
     testFixturesApi("org.testcontainers:mysql")
+
+    // testFixtures 자체(어노테이션 속성 반영)를 검증하는 테스트용
+    testImplementation("org.springframework.boot:spring-boot-starter-data-redis")
+    testImplementation("org.springframework.boot:spring-boot-starter-jdbc")
+    testRuntimeOnly("com.mysql:mysql-connector-j")
 }
 
 // 루트 build.gradle.kts 에서 모든 프로젝트의 jar 를 비활성화하므로,
