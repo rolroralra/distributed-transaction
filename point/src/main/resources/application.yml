@@ -1,0 +1,18 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: create
+    show-sql: true
+    # ddl-auto 로 테이블을 만든 뒤 data.sql 로 초기 데이터를 적재한다.
+    defer-datasource-initialization: true
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/point_example?createDatabaseIfNotExist=true
+    username: root
+    password: 1234
+  sql:
+    init:
+      mode: always
+
+server:
+  port: 8081
