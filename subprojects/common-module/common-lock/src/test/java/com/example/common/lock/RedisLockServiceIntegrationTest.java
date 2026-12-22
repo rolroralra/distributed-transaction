@@ -98,6 +98,33 @@ class RedisLockServiceIntegrationTest {
             assertThat(waiting.get(5, TimeUnit.SECONDS)).isTrue();
         }
 
+        @Test
+        void leaseTime_이_지나면_락이_만료되어_다른_스레드가_획득한다() throws Exception {
+            assertThat(lockService.tryLock(KEY, 1_000, 300, TimeUnit.MILLISECONDS)).isTrue();
+
+            Thread.sleep(600);
+
+            boolean acquiredByOther = CompletableFuture.supplyAsync(() -> {
+                try {
+                    boolean acquired = lockService.tryLock(KEY, 200, TimeUnit.MILLISECONDS);
+                    lockService.releaseLock(KEY);
+                    return acquired;
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return false;
+                }
+            }, otherThread).get(5, TimeUnit.SECONDS);
+
+            assertThat(acquiredByOther).isTrue();
+        }
+
+        @Test
+        void leaseTime_이전에는_다른_스레드가_획득할_수_없다() throws Exception {
+            assertThat(lockService.tryLock(KEY, 1_000, 5_000, TimeUnit.MILLISECONDS)).isTrue();
+
+            assertThat(tryLockInOtherThread(200)).isFalse();
+        }
+
         private boolean tryLockInOtherThread(long waitMillis) throws Exception {
             return CompletableFuture.supplyAsync(() -> {
                 try {
