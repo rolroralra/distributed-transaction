@@ -13,8 +13,6 @@ spring:
   sql:
     init:
       mode: always
-      data-locations:
-        - data.sql
 
 server:
   port: 8082

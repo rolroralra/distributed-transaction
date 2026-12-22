@@ -1,12 +1,12 @@
 rootProject.name = "distributed-transaction"
 
 include(
-    ":monolithic",
-    ":order",
-    ":product",
-    ":point",
-    ":common",
-    ":common-lock"
+    ":server:monolithic",
+    ":server:order",
+    ":server:product",
+    ":server:point",
+    ":common-module:common",
+    ":common-module:common-lock"
 )
 
 pluginManagement {
@@ -20,5 +20,14 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-include("untitled")
-include("common-lock")
+
+makeProjectDir(rootProject, "subprojects")
+
+fun makeProjectDir(project: ProjectDescriptor, group: String) {
+    project.children.forEach {
+        println("$group -> ${it.name}")
+
+        it.projectDir = file("$group/${it.name}")
+        makeProjectDir(it, "$group/${it.name}")
+    }
+}
