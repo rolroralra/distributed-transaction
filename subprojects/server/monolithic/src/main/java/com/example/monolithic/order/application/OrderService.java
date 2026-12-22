@@ -55,7 +55,7 @@ public class OrderService {
      * 재시도 Aspect 가 트랜잭션보다 바깥에서 동작하므로 매 시도마다 최신 재고/포인트/주문 상태를 다시 읽는다.
      */
     @OptimisticLockRetry
-    @Transactional
+    @Transactional(rollbackFor = {RuntimeException.class, Error.class, InterruptedException.class})
     public void placeOrder(PlaceOrderCommand command) throws InterruptedException {
         Order order = orderRepository.findById(command.orderId())
             .orElseThrow(() -> new NotFoundException(Order.class));
