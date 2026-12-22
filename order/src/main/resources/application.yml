@@ -1,0 +1,27 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: create
+    show-sql: true
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/order_example?createDatabaseIfNotExist=true
+    username: root
+    password: 1234
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  http:
+    client:
+      connect-timeout: 1s
+      read-timeout: 5s
+
+services:
+  product:
+    url: http://localhost:8082
+  point:
+    url: http://localhost:8081
+
+distributed-lock:
+  provider: redisson   # redisson | lettuce
