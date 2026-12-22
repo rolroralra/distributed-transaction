@@ -17,6 +17,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -183,6 +184,25 @@ class OrderApiIntegrationTest {
             assertThat(orderStatus(orderId)).isEqualTo("COMPLETED");
             assertThat(stock(1L)).isEqualTo(INITIAL_STOCK - 1);
             assertThat(point()).isEqualTo(INITIAL_POINT - PRODUCT_1_PRICE);
+        }
+
+        /**
+         * 주문이 다르면 분산 락 키가 달라 동시에 실행된다. 같은 상품/포인트 row 를 갱신하므로
+         * 나중에 커밋하는 쪽에서 @Version 충돌이 나고, @OptimisticLockRetry 로 새 트랜잭션에서 재실행되어 둘 다 성공한다.
+         */
+        @Test
+        void 서로_다른_주문이_같은_상품을_동시에_결제하면_낙관적_락_충돌을_재시도해_모두_반영된다()
+            throws Exception {
+            List<Long> orderIds = List.of(createOrder(1L, 1L), createOrder(1L, 2L));
+            AtomicInteger index = new AtomicInteger();
+
+            List<Integer> statuses = runConcurrently(orderIds.size(), () ->
+                placeOrder(orderIds.get(index.getAndIncrement())).andReturn().getResponse().getStatus());
+
+            assertThat(statuses).containsOnly(200);
+            assertThat(orderIds).allSatisfy(id -> assertThat(orderStatus(id)).isEqualTo("COMPLETED"));
+            assertThat(stock(1L)).isEqualTo(INITIAL_STOCK - 3);
+            assertThat(point()).isEqualTo(INITIAL_POINT - 3 * PRODUCT_1_PRICE);
         }
     }
 

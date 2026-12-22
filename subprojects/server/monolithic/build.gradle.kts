@@ -7,6 +7,7 @@ extra["testcontainers.version"] = "1.21.4"
 dependencies {
     implementation(project(":common-module:common"))
     implementation(project(":common-module:common-lock"))
+    implementation(project(":common-module:common-optimistic-lock-retry"))
 
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-aop")

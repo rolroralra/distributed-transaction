@@ -24,7 +24,8 @@ CREATE TABLE IF NOT EXISTS commerce_example.points
     amount  bigint null,
     id      bigint auto_increment
         primary key,
-    user_id bigint null
+    user_id bigint null,
+    version bigint not null default 0
 );
 
 CREATE TABLE IF NOT EXISTS commerce_example.products
@@ -32,6 +33,7 @@ CREATE TABLE IF NOT EXISTS commerce_example.products
     id       bigint auto_increment
         primary key,
     price    bigint null,
-    quantity bigint null
+    quantity bigint null,
+    version  bigint not null default 0
 );
 
