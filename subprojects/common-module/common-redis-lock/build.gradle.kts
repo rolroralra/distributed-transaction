@@ -5,13 +5,12 @@ version = "0.0.1-SNAPSHOT"
 extra["testcontainers.version"] = "1.21.4"
 
 dependencies {
-
     api("org.springframework:spring-aspects")
     api("org.springframework.boot:spring-boot-starter-data-redis")
-    api("org.redisson:redisson-spring-boot-starter:4.9.0") {
+    api("org.redisson:redisson-spring-boot-starter:${property("redisson.spring.boot.starter")}") {
         exclude(group = "org.redisson", module = "redisson-spring-data-42")
     }
-    api("org.redisson:redisson-spring-data-35:4.9.0")
+    api("org.redisson:redisson-spring-data-35:${property("redisson.spring.boot.starter")}")
 
     // distributed-lock.* 설정의 IDE 자동완성 메타데이터 생성
     annotationProcessor("org.springframework.boot:spring-boot-configuration-processor")
