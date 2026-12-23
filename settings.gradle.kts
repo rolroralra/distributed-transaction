@@ -5,12 +5,12 @@ include(
     ":server:msa:order",
     ":server:msa:product",
     ":server:msa:point",
+    ":server:msa-2pc:order",
     ":server:msa-2pc:product",
     ":server:msa-2pc:point",
     ":common-module:common",
     ":common-module:common-redis-lock",
     ":common-module:common-optimistic-lock-retry",
-    ":common-module:common-xa",
     ":common-module:common-xa",
     ":common-module:common-test"
 )

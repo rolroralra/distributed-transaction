@@ -1,0 +1,42 @@
+server:
+  port: 8090
+
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: create
+    show-sql: true
+    open-in-view: false
+    properties:
+      hibernate:
+        default_batch_fetch_size: 100 # LAZY 연관을 IN 절로 묶어 조회 (N+1 완화)
+  datasource:
+    # order DB 만 직접 연결한다. product / point DB 는 각 서비스가 소유한다.
+    url: jdbc:mysql://127.0.0.1:3306/order_2pc?createDatabaseIfNotExist=true
+    username: root
+    password: 1234
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  http:
+    client:
+      connect-timeout: 1s
+      read-timeout: 5s
+
+twopc:
+  atomikos:
+    # 트랜잭션 로그(코디네이터가 commit 결정 후 죽었을 때 재기동 시 복구에 사용)
+    log-base-dir: ./build/atomikos-logs
+    default-jta-timeout: 10s
+    max-timeout: 30s
+
+# 2PC 참여자 (msa-2pc:product / msa-2pc:point)
+services:
+  product:
+    url: http://localhost:8092
+  point:
+    url: http://localhost:8091
+
+distributed-lock:
+  provider: redisson   # redisson | lettuce
