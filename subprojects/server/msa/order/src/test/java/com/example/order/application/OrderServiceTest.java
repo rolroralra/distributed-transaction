@@ -14,8 +14,8 @@ import static org.mockito.Mockito.when;
 import com.example.common.exception.NotFoundException;
 import com.example.order.application.dto.PlaceOrderCommand;
 import com.example.order.domain.Order;
+import com.example.order.domain.Order.OrderLine;
 import com.example.order.domain.OrderItem;
-import com.example.order.infrastructure.OrderItemRepository;
 import com.example.order.infrastructure.OrderRepository;
 import com.example.order.infrastructure.client.ExternalServiceException;
 import com.example.order.infrastructure.client.PointClient;
@@ -31,18 +31,16 @@ class OrderServiceTest {
     private static final long ORDER_ID = 1L;
 
     private final OrderRepository orderRepository = mock(OrderRepository.class);
-    private final OrderItemRepository orderItemRepository = mock(OrderItemRepository.class);
     private final ProductClient productClient = mock(ProductClient.class);
     private final PointClient pointClient = mock(PointClient.class);
     private final OrderService orderService =
-        new OrderService(orderRepository, orderItemRepository, productClient, pointClient);
+        new OrderService(orderRepository, productClient, pointClient);
 
-    private final List<OrderItem> orderItems = List.of(new OrderItem(ORDER_ID, 1L, 2L));
+    private final Order order = Order.create(List.of(new OrderLine(1L, 2L)));
+    private final List<OrderItem> orderItems = order.getItems();
 
     private Order givenOrder() {
-        Order order = new Order();
-        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
-        when(orderItemRepository.findAllByOrderId(any())).thenReturn(orderItems);
+        when(orderRepository.findWithItemsById(ORDER_ID)).thenReturn(Optional.of(order));
         return order;
     }
 
@@ -106,7 +104,7 @@ class OrderServiceTest {
 
     @Test
     void 주문이_없으면_예외가_발생한다() {
-        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.empty());
+        when(orderRepository.findWithItemsById(ORDER_ID)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> orderService.placeOrder(new PlaceOrderCommand(ORDER_ID)))
             .isInstanceOf(NotFoundException.class);

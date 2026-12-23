@@ -6,8 +6,7 @@ import com.example.order.application.dto.CreateOrderResult;
 import com.example.order.application.dto.OrderResult;
 import com.example.order.application.dto.PlaceOrderCommand;
 import com.example.order.domain.Order;
-import com.example.order.domain.OrderItem;
-import com.example.order.infrastructure.OrderItemRepository;
+import com.example.order.domain.Order.OrderLine;
 import com.example.order.infrastructure.OrderRepository;
 import com.example.order.infrastructure.client.PointClient;
 import com.example.order.infrastructure.client.ProductClient;
@@ -26,31 +25,27 @@ public class OrderService {
     static final Long USER_ID = 1L;
 
     private final OrderRepository orderRepository;
-    private final OrderItemRepository orderItemRepository;
     private final ProductClient productClient;
     private final PointClient pointClient;
 
     public OrderService(
         OrderRepository orderRepository,
-        OrderItemRepository orderItemRepository,
         ProductClient productClient,
         PointClient pointClient
     ) {
         this.orderRepository = orderRepository;
-        this.orderItemRepository = orderItemRepository;
         this.productClient = productClient;
         this.pointClient = pointClient;
     }
 
     @Transactional
     public CreateOrderResult createOrder(CreateOrderCommand command) {
-        Order order = orderRepository.save(new Order());
-        List<OrderItem> orderItems = command.orderItems()
+        List<OrderLine> lines = command.orderItems()
             .stream()
-            .map(item -> new OrderItem(order.getId(), item.productId(), item.quantity()))
+            .map(item -> new OrderLine(item.productId(), item.quantity()))
             .toList();
 
-        orderItemRepository.saveAll(orderItems);
+        Order order = orderRepository.save(Order.create(lines));
 
         return new CreateOrderResult(order.getId());
     }
@@ -68,16 +63,14 @@ public class OrderService {
      * <p>원격 호출 동안 DB 커넥션을 점유하지 않도록 메서드 전체를 트랜잭션으로 묶지 않는다.
      */
     public void placeOrder(PlaceOrderCommand command) {
-        Order order = orderRepository.findById(command.orderId())
+        Order order = orderRepository.findWithItemsById(command.orderId())
             .orElseThrow(() -> new NotFoundException(Order.class));
 
         if (order.isCompleted()) {
             return;
         }
 
-        List<OrderItem> orderItems = orderItemRepository.findAllByOrderId(order.getId());
-
-        long totalPrice = productClient.buy(orderItems);
+        long totalPrice = productClient.buy(order.getItems());
         pointClient.use(USER_ID, totalPrice);
 
         order.complete();
