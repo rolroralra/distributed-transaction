@@ -6,7 +6,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import lombok.Getter;
+import org.hibernate.annotations.ColumnDefault;
 
 @Entity
 @Table(name = "points")
@@ -21,12 +23,17 @@ public class Point {
 
     private Long amount;
 
+    @Version
+    @ColumnDefault("0")
+    private Long version;
+
     public Point() {
     }
 
     public Point(Long userId, Long amount) {
         this.userId = userId;
         this.amount = amount;
+        this.version = 0L;
     }
 
     public void use(Long amount) {
