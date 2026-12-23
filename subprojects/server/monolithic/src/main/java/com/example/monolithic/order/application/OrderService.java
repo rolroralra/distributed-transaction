@@ -6,46 +6,34 @@ import com.example.monolithic.order.application.dto.CreateOrderCommand;
 import com.example.monolithic.order.application.dto.CreateOrderResult;
 import com.example.monolithic.order.application.dto.PlaceOrderCommand;
 import com.example.monolithic.order.domain.Order;
+import com.example.monolithic.order.domain.Order.OrderLine;
 import com.example.monolithic.order.domain.OrderItem;
-import com.example.monolithic.order.infrastructure.OrderItemRepository;
 import com.example.monolithic.order.infrastructure.OrderRepository;
 import com.example.monolithic.point.application.PointService;
 import com.example.monolithic.product.application.ProductService;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 @Slf4j
 public class OrderService {
 
     private final OrderRepository orderRepository;
-    private final OrderItemRepository orderItemRepository;
     private final PointService pointService;
     private final ProductService productService;
 
-    public OrderService(
-        OrderRepository orderRepository,
-        OrderItemRepository orderItemRepository,
-        PointService pointService,
-        ProductService productService
-    ) {
-        this.orderRepository = orderRepository;
-        this.orderItemRepository = orderItemRepository;
-        this.pointService = pointService;
-        this.productService = productService;
-    }
-
     @Transactional
     public CreateOrderResult createOrder(CreateOrderCommand command) {
-        Order order = orderRepository.save(new Order());
-        List<OrderItem> orderItems = command.orderItems()
+        List<OrderLine> lines = command.orderItems()
             .stream()
-            .map(item -> new OrderItem(order.getId(), item.productId(), item.quantity()))
+            .map(item -> new OrderLine(item.productId(), item.quantity()))
             .toList();
 
-        orderItemRepository.saveAll(orderItems);
+        Order order = orderRepository.save(Order.create(lines));
 
         return new CreateOrderResult(order.getId());
     }
@@ -57,17 +45,16 @@ public class OrderService {
     @OptimisticLockRetry
     @Transactional(rollbackFor = {RuntimeException.class, Error.class, InterruptedException.class})
     public void placeOrder(PlaceOrderCommand command) throws InterruptedException {
-        Order order = orderRepository.findById(command.orderId())
+        Order order = orderRepository.findWithItemsById(command.orderId())
             .orElseThrow(() -> new NotFoundException(Order.class));
 
-        if (order.getStatus() == Order.OrderStatus.COMPLETED) {
+        if (order.isCompleted()) {
             return;
         }
 
         Long totalPrice = 0L;
-        List<OrderItem> orderItems = orderItemRepository.findAllByOrderId(order.getId());
 
-        for (OrderItem item : orderItems) {
+        for (OrderItem item : order.getItems()) {
             Long price = productService.buy(item.getProductId(), item.getQuantity());
             totalPrice += price;
         }
