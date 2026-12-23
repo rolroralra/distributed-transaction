@@ -1,8 +1,9 @@
 spring:
   jpa:
     hibernate:
-      ddl-auto: none
+      ddl-auto: create
     show-sql: true
+    defer-datasource-initialization: true
     properties:
       hibernate:
         default_batch_fetch_size: 100 # LAZY 연관을 IN 절로 묶어 조회 (N+1 완화)

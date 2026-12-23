@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
+import org.hibernate.annotations.ColumnDefault;
 
 @Entity
 @Table(name = "products")
@@ -21,6 +22,7 @@ public class Product {
     private Long price;
 
     @Version
+    @ColumnDefault("0")
     private Long version;
 
     public Product() {
@@ -29,6 +31,7 @@ public class Product {
     public Product(Long quantity, Long price) {
         this.quantity = quantity;
         this.price = price;
+        this.version = 0L;
     }
 
     public Long calculatePrice(Long quantity) {
