@@ -2,9 +2,9 @@ rootProject.name = "distributed-transaction"
 
 include(
     ":server:monolithic",
-    ":server:order",
-    ":server:product",
-    ":server:point",
+    ":server:msa:order",
+    ":server:msa:product",
+    ":server:msa:point",
     ":common-module:common",
     ":common-module:common-redis-lock",
     ":common-module:common-optimistic-lock-retry",
