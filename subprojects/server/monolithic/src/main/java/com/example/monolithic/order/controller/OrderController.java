@@ -26,6 +26,9 @@ public class OrderController {
         return new CreateOrderResponse(result.orderId());
     }
 
+    /**
+     * 분산 락을 사용하여 주문의 동시 처리를 방지한다.
+     */
     @DistributedLock(key = "'order:monolithic:' + #request.orderId()")
     @PostMapping("/order/place")
     public void placeOrder(@RequestBody PlaceOrderRequest request) throws InterruptedException {

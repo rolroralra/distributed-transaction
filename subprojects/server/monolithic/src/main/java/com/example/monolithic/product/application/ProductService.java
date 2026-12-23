@@ -15,9 +15,11 @@ public class ProductService {
 
     @Transactional
     public Long buy(Long productId, Long quantity) {
+        // Product 조회 및 존재 여부 확인
         Product product = productRepository.findById(productId)
             .orElseThrow(() -> new NotFoundException(Product.class));
 
+        // 총 가격 계산 후, 재고 차감
         Long totalPrice = product.calculatePrice(quantity);
         product.buy(quantity);
 

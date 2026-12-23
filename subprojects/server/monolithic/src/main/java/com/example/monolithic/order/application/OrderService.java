@@ -39,29 +39,34 @@ public class OrderService {
     }
 
     /**
-     * 재고/포인트 차감 중 낙관적 락(@Version) 충돌이 나면 트랜잭션 전체를 롤백하고 새 트랜잭션으로 다시 실행한다.
-     * 재시도 Aspect 가 트랜잭션보다 바깥에서 동작하므로 매 시도마다 최신 재고/포인트/주문 상태를 다시 읽는다.
+     * 낙관적 락(@Version) 충돌이 발생하면, 재시도한다.
+     * @see OptimisticLockRetry
+     * @see com.example.common.retry.OptimisticLockRetryAspect
      */
     @OptimisticLockRetry
     @Transactional(rollbackFor = {RuntimeException.class, Error.class, InterruptedException.class})
     public void placeOrder(PlaceOrderCommand command) throws InterruptedException {
+        // 주문 조회 및 존재 여부 확인
         Order order = orderRepository.findWithItemsById(command.orderId())
             .orElseThrow(() -> new NotFoundException(Order.class));
 
+        // 현재 주문 상태 확인
         if (order.isCompleted()) {
             return;
         }
 
+        // Product 확인 및 재고 차감
         Long totalPrice = 0L;
-
         for (OrderItem item : order.getItems()) {
             Long price = productService.buy(item.getProductId(), item.getQuantity());
             totalPrice += price;
         }
 
+        // Point 사용
         Long userId = 1L;
         pointService.use(userId, totalPrice);
 
+        // 주문 완료 처리
         order.complete();
         orderRepository.save(order);
 
