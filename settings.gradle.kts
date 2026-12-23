@@ -8,6 +8,7 @@ include(
     ":common-module:common",
     ":common-module:common-redis-lock",
     ":common-module:common-optimistic-lock-retry",
+    ":common-module:common-xa",
     ":common-module:common-test"
 )
 
