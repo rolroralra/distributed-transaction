@@ -3,6 +3,7 @@ version = "0.0.1-SNAPSHOT"
 
 dependencies {
     implementation(project(":common-module:common"))
+    implementation(project(":common-module:common-optimistic-lock-retry"))
 
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-web")

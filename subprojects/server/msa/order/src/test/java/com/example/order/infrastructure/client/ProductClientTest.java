@@ -9,6 +9,8 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
+import com.example.order.domain.Order;
+import com.example.order.domain.Order.OrderLine;
 import com.example.order.domain.OrderItem;
 import java.io.IOException;
 import java.util.List;
@@ -29,10 +31,10 @@ class ProductClientTest {
     @Autowired
     MockRestServiceServer server;
 
-    private final List<OrderItem> orderItems = List.of(
-        new OrderItem(1L, 1L, 2L),
-        new OrderItem(1L, 2L, 3L)
-    );
+    private final List<OrderItem> orderItems = Order.create(List.of(
+        new OrderLine(1L, 2L),
+        new OrderLine(2L, 3L)
+    )).getItems();
 
     @Test
     void 주문상품을_구매_요청하고_총_금액을_반환한다() {
