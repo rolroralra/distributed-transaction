@@ -59,7 +59,8 @@ public class OrderService {
             totalPrice += price;
         }
 
-        pointService.use(1L, totalPrice);
+        Long userId = 1L;
+        pointService.use(userId, totalPrice);
 
         order.complete();
         orderRepository.save(order);
