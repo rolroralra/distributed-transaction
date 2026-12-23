@@ -2,6 +2,7 @@ package com.example.common.xa.participant;
 
 import com.example.common.xa.XaBranchId;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -14,13 +15,10 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/xa")
+@RequiredArgsConstructor
 public class XaParticipantController {
 
     private final XaBranchExecutor xaBranchExecutor;
-
-    public XaParticipantController(XaBranchExecutor xaBranchExecutor) {
-        this.xaBranchExecutor = xaBranchExecutor;
-    }
 
     @PostMapping("/commit")
     public void commit(@RequestBody XaBranchId branchId) {

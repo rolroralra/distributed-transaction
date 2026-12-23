@@ -4,8 +4,7 @@ import com.example.common.xa.XaBranchId;
 import javax.transaction.xa.XAException;
 import javax.transaction.xa.XAResource;
 import javax.transaction.xa.Xid;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * HTTP 로 연결된 원격 참여자를 JTA 트랜잭션의 XA 리소스로 표현한다.
@@ -23,9 +22,8 @@ import org.slf4j.LoggerFactory;
  * <p>트랜잭션마다 새 인스턴스를 만들어 enlist 한다. 복구용 인스턴스(상태 없음)는 {@link #recover} 와
  * commit / rollback 만 사용된다.
  */
+@Slf4j
 public class RemoteXaResource implements XAResource {
-
-    private static final Logger log = LoggerFactory.getLogger(RemoteXaResource.class);
 
     private final XaParticipantClient client;
     private volatile Xid branchXid;

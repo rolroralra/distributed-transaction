@@ -2,16 +2,15 @@ package com.example.twopc.order.infrastructure.client;
 
 import com.example.twopc.order.infrastructure.client.dto.RemoteErrorResponse;
 import java.util.function.Supplier;
+import lombok.NoArgsConstructor;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientResponseException;
 
 /**
  * RestClient 예외를 {@link ExternalServiceException} 으로 변환한다.
  */
+@NoArgsConstructor(access = lombok.AccessLevel.PRIVATE)
 final class RemoteCall {
-
-    private RemoteCall() {
-    }
 
     static <T> T execute(String service, Supplier<T> call) {
         try {

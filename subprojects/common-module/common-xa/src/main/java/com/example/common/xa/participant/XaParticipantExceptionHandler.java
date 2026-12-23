@@ -1,8 +1,7 @@
 package com.example.common.xa.participant;
 
 import java.util.Map;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
@@ -20,12 +19,11 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  */
 @RestControllerAdvice
 @Order(Ordered.HIGHEST_PRECEDENCE)
+@Slf4j
 public class XaParticipantExceptionHandler {
 
     public static final String UNKNOWN_BRANCH = "XA_UNKNOWN_BRANCH";
     public static final String XA_FAILED = "XA_FAILED";
-
-    private static final Logger log = LoggerFactory.getLogger(XaParticipantExceptionHandler.class);
 
     @ExceptionHandler(XaParticipantException.class)
     public ResponseEntity<Map<String, String>> handle(XaParticipantException e) {

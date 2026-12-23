@@ -11,8 +11,8 @@ import javax.sql.XADataSource;
 import javax.transaction.xa.XAException;
 import javax.transaction.xa.XAResource;
 import javax.transaction.xa.Xid;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 
@@ -25,15 +25,11 @@ import org.springframework.jdbc.datasource.SingleConnectionDataSource;
  * <p>작업 중 예외가 나면 브랜치를 즉시 롤백하고 예외를 그대로 던진다. 이 경우 코디네이터가 보내는 rollback 은
  * 존재하지 않는 브랜치에 대한 요청이 된다(XAER_NOTA).
  */
+@RequiredArgsConstructor
+@Slf4j
 public class XaBranchExecutor {
 
-    private static final Logger log = LoggerFactory.getLogger(XaBranchExecutor.class);
-
     private final XADataSource xaDataSource;
-
-    public XaBranchExecutor(XADataSource xaDataSource) {
-        this.xaDataSource = xaDataSource;
-    }
 
     /**
      * XA START → work → XA END → XA PREPARE.

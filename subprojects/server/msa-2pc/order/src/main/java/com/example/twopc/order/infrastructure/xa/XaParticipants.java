@@ -7,21 +7,18 @@ import jakarta.transaction.SystemException;
 import jakarta.transaction.Transaction;
 import jakarta.transaction.TransactionManager;
 import java.util.function.Function;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
  * 현재 JTA 트랜잭션에 HTTP 참여자를 브랜치로 추가하고 1단계(작업 + prepare) 호출을 실행한다.
  */
 @Component
+@RequiredArgsConstructor
 public class XaParticipants {
 
     private final TransactionManager transactionManager;
     private final RemoteXaParticipantRegistry registry;
-
-    public XaParticipants(TransactionManager transactionManager, RemoteXaParticipantRegistry registry) {
-        this.transactionManager = transactionManager;
-        this.registry = registry;
-    }
 
     /**
      * @param participantName 참여자 이름

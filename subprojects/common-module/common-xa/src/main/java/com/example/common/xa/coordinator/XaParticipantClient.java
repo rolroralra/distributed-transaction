@@ -3,6 +3,7 @@ package com.example.common.xa.coordinator;
 import com.example.common.xa.XaBranchId;
 import java.util.List;
 import javax.transaction.xa.XAException;
+import lombok.RequiredArgsConstructor;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -14,6 +15,7 @@ import org.springframework.web.client.RestClientResponseException;
  * 참여자 서비스의 2단계 / 복구 API({@code /xa/commit}, {@code /xa/rollback}, {@code /xa/recover}) 클라이언트.
  * HTTP 실패를 코디네이터가 이해하는 {@link XAException} 으로 변환한다.
  */
+@RequiredArgsConstructor
 public class XaParticipantClient {
 
     private static final ParameterizedTypeReference<List<XaBranchId>> BRANCH_LIST = new ParameterizedTypeReference<>() {
@@ -21,11 +23,6 @@ public class XaParticipantClient {
 
     private final String participantName;
     private final RestClient restClient;
-
-    public XaParticipantClient(String participantName, RestClient restClient) {
-        this.participantName = participantName;
-        this.restClient = restClient;
-    }
 
     public String participantName() {
         return participantName;

@@ -1,10 +1,12 @@
 package com.example.common.xa.participant;
 
 import javax.transaction.xa.XAException;
+import lombok.Getter;
 
 /**
  * 참여자의 XA 명령(start / end / prepare / commit / rollback / recover) 실패.
  */
+@Getter
 public class XaParticipantException extends RuntimeException {
 
     private final int xaErrorCode;
@@ -17,10 +19,6 @@ public class XaParticipantException extends RuntimeException {
     public XaParticipantException(String message, Throwable cause) {
         super(message, cause);
         this.xaErrorCode = XAException.XAER_RMERR;
-    }
-
-    public int getXaErrorCode() {
-        return xaErrorCode;
     }
 
     /**
