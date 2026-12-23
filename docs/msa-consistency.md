@@ -44,4 +44,6 @@ sequenceDiagram
 | **TCC** | 각 서비스가 Try(자원 예약) / Confirm / Cancel API 를 제공 | 애플리케이션 레벨 2PC. 예약 상태를 도메인에 모델링해야 함 |
 | **SAGA** | 로컬 트랜잭션을 순서대로 커밋하고, 실패 시 보상 트랜잭션을 역순 실행 | 최종 일관성. Orchestration / Choreography 방식 |
 
+- 2PC: [Atomikos 로 해결한 `msa-2pc` 모듈](msa-2pc.md)
+
 어느 패턴이든 원격 호출은 재시도될 수 있으므로 product/point API 의 **멱등성**(요청 ID 기반 중복 처리 방지)이 함께 필요하다.

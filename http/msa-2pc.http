@@ -1,0 +1,85 @@
+### MSA 2PC API 테스트 (IntelliJ HTTP Client) - Atomikos 코디네이터 + 서비스별 XA 참여자
+#
+# 사전 준비
+# 1. docker compose -f docker/docker-compose.yml up -d   (MySQL, Redis)
+# 2. 참여자 → 코디네이터 순서로 실행
+#    ./gradlew :server:msa-2pc:point:bootRun     # 8091, point_2pc
+#    ./gradlew :server:msa-2pc:product:bootRun   # 8092, product_2pc
+#    ./gradlew :server:msa-2pc:order:bootRun     # 8090, order_2pc (Atomikos 코디네이터)
+#    - ddl-auto: create + data.sql 이므로 재시작할 때마다 데이터가 초기화됨
+#      points   : userId=1, amount=10000
+#      products : id=1 (quantity=100, price=100), id=2 (quantity=100, price=200)
+# 3. 위에서부터 순서대로 실행
+
+@order = http://localhost:8090
+@product = http://localhost:8092
+@point = http://localhost:8091
+
+### 1. 주문 생성
+POST {{order}}/order
+Content-Type: application/json
+
+{
+  "orderItems": [
+    { "productId": 1, "quantity": 1 },
+    { "productId": 2, "quantity": 2 }
+  ]
+}
+
+> {% client.global.set("orderId", response.body.orderId); %}
+
+### 2. 주문 결제
+# product /product/buy/prepare → point /point/use/prepare → order DB 갱신 → (Atomikos) 각 참여자 /xa/commit
+POST {{order}}/order/place
+Content-Type: application/json
+
+{
+  "orderId": {{orderId}}
+}
+
+### 3. 상태 확인
+GET {{order}}/order/{{orderId}}
+
+###
+GET {{product}}/product/2
+
+###
+GET {{point}}/point/1
+
+
+# ===== msa.http 의 불일치 시나리오를 2PC 로 해결 =====
+# 상품 2 x 60개 = 12,000원 > 잔액
+# product 는 재고 차감 후 PREPARE 까지 했지만, point prepare 가 실패하면 Atomikos 가 product 에 /xa/rollback 을 보낸다.
+# 결과: 주문 CREATED, 포인트 그대로, 재고도 그대로
+
+### 4. 잔액을 초과하는 주문 생성
+POST {{order}}/order
+Content-Type: application/json
+
+{
+  "orderItems": [
+    { "productId": 2, "quantity": 60 }
+  ]
+}
+
+> {% client.global.set("overOrderId", response.body.orderId); %}
+
+### 5. 결제 → 409 POINT_FAILED, 전체 롤백
+POST {{order}}/order/place
+Content-Type: application/json
+
+{
+  "orderId": {{overOrderId}}
+}
+
+### 6. 재고 그대로 (msa 에서는 60개 감소했던 시나리오)
+GET {{product}}/product/2
+
+### 7. 주문은 CREATED 그대로
+GET {{order}}/order/{{overOrderId}}
+
+### 8. PREPARE 상태로 남은 브랜치 없음 (코디네이터 장애 복구 시 사용하는 API)
+GET {{product}}/xa/recover
+
+###
+GET {{point}}/xa/recover
