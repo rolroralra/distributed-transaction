@@ -12,15 +12,13 @@ import java.util.concurrent.TimeUnit;
  *
  * <pre>{@code
  * @DistributedLock(key = "'order:monolithic:' + #request.orderId()")
- * public void placeOrder(PlaceOrderRequest request) { ... }}</pre>
- *
+ * public void placeOrder(PlaceOrderRequest request) { ... }
+ * }</pre>
  *
  * <pre>{@code
  * // 최대 3초 대기, 획득 후 10초가 지나면 락 자동 만료
  * @DistributedLock(key = "'order:' + #request.orderId()", waitTime = 3, leaseTime = 10)
  * }</pre>
- * &#64;
- * </pre>
  */
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)

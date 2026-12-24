@@ -8,7 +8,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * XA 코디네이터 설정.
  *
- * <pre>
+ * <pre>{@code
  * twopc:
  *   xa:
  *     coordinator:
@@ -16,7 +16,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  *       participants:
  *         productParticipant:
  *           url: http://localhost:8092
- * </pre>
+ * }</pre>
  *
  * @param enabled      코디네이터 자동 설정 사용 여부
  * @param participants 참여자 이름 → 참여자 설정. 이름은 {@code XaParticipants.prepare(name, ...)} 와 복구 리소스 식별에 쓰이므로

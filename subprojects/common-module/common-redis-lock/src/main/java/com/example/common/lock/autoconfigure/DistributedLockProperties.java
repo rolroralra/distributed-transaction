@@ -7,14 +7,14 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 /**
  * 분산 락 설정.
  *
- * <pre>
+ * <pre>{@code
  * distributed-lock:
  *   enabled: true          # false 면 락 관련 빈을 등록하지 않는다
  *   provider: redisson     # redisson | lettuce
  *   lettuce:
  *     lease-time: 30s      # 락 TTL (자동 연장 없음)
  *     retry-interval: 50ms # 락 재시도 간격
- * </pre>
+ * }</pre>
  */
 @ConfigurationProperties(prefix = DistributedLockProperties.PREFIX)
 public record DistributedLockProperties(
