@@ -1,28 +1,28 @@
-package com.example.twopc.order.infrastructure.xa;
+package com.example.common.xa.coordinator;
 
 import com.example.common.xa.XaBranchId;
-import com.example.common.xa.coordinator.RemoteXaResource;
 import jakarta.transaction.RollbackException;
 import jakarta.transaction.SystemException;
 import jakarta.transaction.Transaction;
 import jakarta.transaction.TransactionManager;
 import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
 
 /**
  * 현재 JTA 트랜잭션에 HTTP 참여자를 브랜치로 추가하고 1단계(작업 + prepare) 호출을 실행한다.
+ *
+ * <p>enlist → 업무 API 호출 → {@link RemoteXaResource#markPrepared()} 를 한 메서드로 묶는다.
  */
-@Component
 @RequiredArgsConstructor
 public class XaParticipants {
 
     private final TransactionManager transactionManager;
-    private final RemoteXaParticipantRegistry registry;
+    private final XaParticipantRegistry registry;
 
     /**
-     * @param participantName 참여자 이름
+     * @param participantName 참여자 이름 ({@code twopc.xa.coordinator.participants} 의 키)
      * @param prepareCall     브랜치 Xid 로 참여자의 업무(prepare) API 를 호출하는 함수. 예외가 나면 JTA 트랜잭션 전체가 롤백된다.
+     * @return prepareCall 의 결과
      */
     public <T> T prepare(String participantName, Function<XaBranchId, T> prepareCall) {
         RemoteXaResource resource = new RemoteXaResource(registry.client(participantName));

@@ -1,4 +1,4 @@
-package com.example.twopc.order.infrastructure.xa;
+package com.example.common.xa.coordinator.atomikos;
 
 import com.atomikos.datasource.xa.XATransactionalResource;
 import com.example.common.xa.coordinator.RemoteXaResource;

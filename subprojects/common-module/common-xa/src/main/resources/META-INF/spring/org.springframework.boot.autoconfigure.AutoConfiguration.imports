@@ -1,0 +1,3 @@
+com.example.common.xa.autoconfigure.XaParticipantAutoConfiguration
+com.example.common.xa.autoconfigure.XaCoordinatorAutoConfiguration
+com.example.common.xa.autoconfigure.AtomikosXaAutoConfiguration

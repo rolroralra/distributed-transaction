@@ -1,17 +1,16 @@
 package com.example.twopc.order.application;
 
 import com.example.common.exception.NotFoundException;
+import com.example.common.xa.coordinator.XaParticipants;
 import com.example.twopc.order.application.dto.CreateOrderCommand;
 import com.example.twopc.order.application.dto.CreateOrderResult;
 import com.example.twopc.order.application.dto.OrderResult;
 import com.example.twopc.order.application.dto.PlaceOrderCommand;
-import com.example.twopc.order.config.XaParticipantsConfig;
 import com.example.twopc.order.domain.Order;
 import com.example.twopc.order.domain.Order.OrderLine;
 import com.example.twopc.order.infrastructure.OrderRepository;
 import com.example.twopc.order.infrastructure.client.PointClient;
 import com.example.twopc.order.infrastructure.client.ProductClient;
-import com.example.twopc.order.infrastructure.xa.XaParticipants;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,6 +26,12 @@ public class OrderService {
      * monolithic / msa 와 동일하게 사용자 식별은 생략하고 1번 사용자로 결제한다.
      */
     static final Long USER_ID = 1L;
+
+    /**
+     * XA 참여자 이름. application.yml 의 {@code twopc.xa.coordinator.participants} 키와 같아야 한다.
+     */
+    static final String PRODUCT_PARTICIPANT = "productParticipant";
+    static final String POINT_PARTICIPANT = "pointParticipant";
 
     private final OrderRepository orderRepository;
     private final XaParticipants xaParticipants;
@@ -67,10 +72,10 @@ public class OrderService {
             return;
         }
 
-        long totalPrice = xaParticipants.prepare(XaParticipantsConfig.PRODUCT,
+        long totalPrice = xaParticipants.prepare(PRODUCT_PARTICIPANT,
             branchId -> productClient.prepareBuy(branchId, order.getItems()));
 
-        xaParticipants.prepare(XaParticipantsConfig.POINT, branchId -> {
+        xaParticipants.prepare(POINT_PARTICIPANT, branchId -> {
             pointClient.prepareUse(branchId, USER_ID, totalPrice);
             return null;
         });

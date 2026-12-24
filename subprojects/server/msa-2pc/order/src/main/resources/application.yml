@@ -24,12 +24,24 @@ spring:
       connect-timeout: 1s
       read-timeout: 5s
 
+# common-xa 자동 설정: Atomikos TM + order DB XA DataSource + HTTP 참여자 등록
 twopc:
-  atomikos:
-    # 트랜잭션 로그(코디네이터가 commit 결정 후 죽었을 때 재기동 시 복구에 사용)
-    log-base-dir: ./build/atomikos-logs
-    default-jta-timeout: 10s
-    max-timeout: 30s
+  xa:
+    coordinator:
+      enabled: true
+      participants:
+        productParticipant:
+          url: ${services.product.url}
+        pointParticipant:
+          url: ${services.point.url}
+    atomikos:
+      transaction-manager-unique-name: order-2pc-tm
+      # 트랜잭션 로그(코디네이터가 commit 결정 후 죽었을 때 재기동 시 복구에 사용)
+      log-base-dir: ./build/atomikos-logs
+      default-jta-timeout: 10s
+      max-timeout: 30s
+      datasource:
+        unique-resource-name: orderXaDataSource
 
 # 2PC 참여자 (msa-2pc:product / msa-2pc:point)
 services:

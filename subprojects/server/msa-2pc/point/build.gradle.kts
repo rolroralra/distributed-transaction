@@ -9,8 +9,8 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-validation")
 
-    // XA 브랜치용 MysqlXADataSource 를 직접 생성하므로 컴파일 시점에도 필요하다.
-    implementation("com.mysql:mysql-connector-j")
+    // common-xa 자동 설정이 이 드라이버의 MysqlXADataSource 로 XA 브랜치를 연다.
+    runtimeOnly("com.mysql:mysql-connector-j")
 
     testImplementation(testFixtures(project(":common-module:common-test")))
 }

@@ -30,7 +30,7 @@ import org.springframework.transaction.jta.JtaTransactionManager;
  */
 @SpringBootTest(properties = {
     "spring.jpa.show-sql=false",
-    "twopc.atomikos.log-base-dir=build/atomikos-test-logs/${random.uuid}"
+    "twopc.xa.atomikos.log-base-dir=build/atomikos-test-logs/${random.uuid}"
 })
 @EnableMySQLContainer
 @EnableRedisContainer
