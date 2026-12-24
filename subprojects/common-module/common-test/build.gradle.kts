@@ -5,9 +5,6 @@ plugins {
 group = "com.example"
 version = "0.0.1-SNAPSHOT"
 
-// Docker 29+ 는 docker-java 의 기본 API 버전(1.32)을 거부하므로 1.21.4 이상 필요
-extra["testcontainers.version"] = "1.21.4"
-
 // 통합 테스트에서 공통으로 쓰는 Testcontainers 설정(MySQL / Redis)을 testFixtures 로 제공한다.
 // 사용하는 모듈: testImplementation(testFixtures(project(":common-module:common-test")))
 dependencies {

@@ -11,6 +11,8 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-validation")
 
     runtimeOnly("com.mysql:mysql-connector-j")
+
+    testImplementation(testFixtures(project(":common-module:common-test")))
 }
 
 tasks.bootJar {
