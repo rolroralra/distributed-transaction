@@ -39,3 +39,7 @@ API 예시는 [`http/monolithic.http`](http/monolithic.http), [`http/msa.http`](
 - [아키텍처](docs/architecture.md) — 모듈 구조, 주문 흐름, 도메인 모델, 동시성 제어
 - [MSA 데이터 불일치 문제](docs/msa-consistency.md) — 분산 트랜잭션이 없을 때 생기는 문제와 해결 방향
 - [2PC (Atomikos)](docs/msa-2pc.md) — Atomikos 코디네이터 + 서비스별 XA 참여자로 결제를 원자적으로 처리하는 `msa-2pc` 모듈과 한계
+
+---
+
+[다음: 실행 가이드 →](docs/getting-started.md)

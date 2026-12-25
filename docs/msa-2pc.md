@@ -167,3 +167,9 @@ XA 구성은 common-xa 자동 설정이 한다. 각 서비스는 `application.ym
 - Atomikos 공식 starter(6.0.0)는 Spring Boot 3.4+ 와 호환되지 않아 코어 모듈(`jakarta` classifier)로 직접 구성했다.
 - 참여자에서 `XADataSource` 를 Bean 으로 등록하면 Spring Boot 의 일반 DataSource 가 꺼지므로 Bean 으로 노출하지 않는다.
 - MySQL `XA RECOVER` 는 서버 전체의 브랜치를 반환한다. 다른 리소스의 브랜치는 Atomikos 가 bqual 로 걸러낸다.
+
+---
+
+[← 이전: MSA 데이터 불일치 문제](msa-consistency.md) · [목차](../README.md)
+
+관련 문서: [common-xa 모듈 (참여자 / 코디네이터 자동 설정)](../subprojects/common-module/common-xa/README.md) · [실행 가이드 - 애플리케이션 실행](getting-started.md#3-애플리케이션-실행)

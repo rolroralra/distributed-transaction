@@ -41,3 +41,9 @@ distributed-lock:
     lease-time: 30s
     retry-interval: 50ms
 ```
+
+---
+
+[목차](../../../README.md)
+
+관련 문서: [아키텍처 - 동시성 제어](../../../docs/architecture.md#동시성-제어) · [common-optimistic-lock-retry](../common-optimistic-lock-retry/README.md)

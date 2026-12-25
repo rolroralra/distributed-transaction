@@ -47,3 +47,7 @@ sequenceDiagram
 - 2PC: [Atomikos 로 해결한 `msa-2pc` 모듈](msa-2pc.md)
 
 어느 패턴이든 원격 호출은 재시도될 수 있으므로 product/point API 의 **멱등성**(요청 ID 기반 중복 처리 방지)이 함께 필요하다.
+
+---
+
+[← 이전: 아키텍처](architecture.md) · [목차](../README.md) · [다음: 2PC (Atomikos) →](msa-2pc.md)

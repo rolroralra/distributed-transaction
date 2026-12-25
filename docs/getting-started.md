@@ -87,3 +87,7 @@ IntelliJ HTTP Client 로 위에서부터 순서대로 실행한다.
 
 통합 테스트는 `common-test` 의 `@EnableMySQLContainer`, `@EnableRedisContainer` 로 Testcontainers 를 띄우므로
 로컬 MySQL/Redis 없이 Docker 만 있으면 된다.
+
+---
+
+[← 이전: 프로젝트 소개](../README.md) · [다음: 아키텍처 →](architecture.md)

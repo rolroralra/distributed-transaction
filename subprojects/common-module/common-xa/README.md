@@ -559,3 +559,9 @@ public void prepareUse(XaBranchId branchId, Long userId, Long amount) {
 - 사용 예: `subprojects/server/msa-2pc/{order,product,point}`
 - 자동 설정 테스트: `src/test/java/com/example/common/xa/autoconfigure`
 - 설계 설명: [`docs/msa-2pc.md`](../../../docs/msa-2pc.md)
+
+---
+
+[목차](../../../README.md)
+
+관련 문서: [2PC (Atomikos)](../../../docs/msa-2pc.md) · [MSA 데이터 불일치 문제](../../../docs/msa-consistency.md)

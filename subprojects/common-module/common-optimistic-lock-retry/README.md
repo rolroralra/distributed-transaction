@@ -42,3 +42,9 @@ public void placeOrder(PlaceOrderCommand command) { ... }
 optimistic-lock-retry:
   enabled: true   # false 면 Aspect 를 등록하지 않음 (재시도 없이 1회 실행)
 ```
+
+---
+
+[목차](../../../README.md)
+
+관련 문서: [아키텍처 - 동시성 제어](../../../docs/architecture.md#동시성-제어) · [common-redis-lock](../common-redis-lock/README.md)

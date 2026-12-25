@@ -70,3 +70,9 @@ static class TestConfig { }
 - MySQL readiness 확인에 JDBC 드라이버가 필요하므로, 사용하는 모듈의 test runtime classpath 에 `com.mysql:mysql-connector-j` 가 있어야 한다.
 - Redisson starter 가 `spring.data.redis.*` 를 직접 읽기 때문에 `@ServiceConnection` 대신 `DynamicPropertyRegistrar` 로 프로퍼티를 주입한다.
 - 지원하지 않는 것: Redis ACL username, 속성값의 `${...}` 플레이스홀더 치환.
+
+---
+
+[목차](../../../README.md)
+
+관련 문서: [실행 가이드 - 테스트](../../../docs/getting-started.md#6-테스트)
