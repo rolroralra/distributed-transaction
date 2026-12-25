@@ -485,6 +485,28 @@ public void prepareUse(XaBranchId branchId, Long userId, Long amount) {
 
 ---
 
+## 참여자와 코디네이터를 함께 쓸 때
+
+- 한 서비스에서 `twopc.xa.participant.enabled`와 `twopc.xa.coordinator.enabled`를 모두 켜도 Bean 충돌 없이 기동된다.
+- 예를 들어 "자기 주문 흐름에서는 코디네이터, 다른 서비스의 요청에는 참여자"인 구성이 가능하다.
+- 단, 두 역할은 **서로 독립**이다.
+
+| 주의사항 | 이유 |
+|---|---|
+| **참여자로 호출된 요청 안에서 다른 참여자를 호출하지 않는다** (X → A → B 중첩 금지) | 트랜잭션 컨텍스트를 전파하지 않는다. A가 B를 부르려면 X와 무관한 새 JTA 트랜잭션을 열어야 해서, X가 롤백해도 B는 커밋될 수 있다 |
+| 참여자 작업은 **`executeAndPrepare`가 넘겨준 `JdbcTemplate`으로만** 한다 | 코디네이터를 켜면 기본 DataSource가 Atomikos DataSource가 되어 JPA / `@Transactional`이 서비스 자신의 JTA 트랜잭션으로 동작한다. 여기서 쓴 내용은 호출한 코디네이터의 결정과 무관하게 커밋된다 |
+| `twopc.xa.atomikos.transaction-manager-unique-name`을 **코디네이터마다 다르게** 설정한다 (기본값 `xa-coordinator-tm`) | MySQL `XA RECOVER`는 서버 전체의 PREPARE 브랜치를 돌려준다. 이 DB에는 자신이 코디네이터로 연 브랜치와 참여자로 연 브랜치가 섞여 있다. Atomikos는 TM 이름과 리소스 이름으로 자기 브랜치를 고르므로, 이름이 겹치면 복구 때 다른 코디네이터의 in-doubt 브랜치를 롤백할 수 있다 |
+| `participants`의 키와 `twopc.xa.atomikos.datasource.unique-resource-name`이 겹치지 않게 한다 | 같은 이유. 리소스 이름이 branch qualifier에 들어간다 |
+| **자기 자신을 `participants`에 등록하지 않는다** | 같은 DB에서 Atomikos 브랜치와 XA 브랜치가 서로 다른 MySQL 트랜잭션이 되어, 같은 행을 건드리면 lock wait timeout까지 서로 기다린다. 자기 DB는 Atomikos DataSource(JPA)로 직접 다룬다 |
+| 락 대기 시간을 함께 조정한다 | 자신이 코디네이터로 잡은 락과, 다른 코디네이터의 결정을 기다리는 PREPARE 브랜치의 락이 같은 DB에 동시에 걸린다. `twopc.xa.atomikos.default-jta-timeout`(기본 10초)과 MySQL `innodb_lock_wait_timeout`을 같이 본다 |
+
+그 밖에 알아둘 것:
+
+- DB 커넥션 경로가 두 개다. Atomikos 풀(`twopc.xa.atomikos.datasource.max-pool-size`, 기본 10)과, 호출마다 물리 커넥션을 새로 여는 `XaBranchExecutor`.
+- 인스턴스마다 `twopc.xa.atomikos.log-base-dir`을 따로 둔다.
+
+---
+
 ## 실패 시나리오별 동작
 
 **참여자 업무 검증 실패 (재고 부족 등)**
