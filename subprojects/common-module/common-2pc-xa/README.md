@@ -1,4 +1,4 @@
-# common-xa
+# common-2pc-xa
 
 HTTP로 연결된 서비스들이 하나의 XA 2PC(two-phase commit) 트랜잭션에 참여하도록 돕는 공통 모듈.
 
@@ -69,10 +69,10 @@ sequenceDiagram
 ## 의존성
 
 ```kotlin
-implementation(project(":common-module:common-xa"))
+implementation(project(":common-module:common-2pc-xa"))
 ```
 
-역할에 따라 아래 의존성을 서비스에 추가한다. common-xa는 이것들을 `compileOnly`로만 갖고 있어서, 없으면 해당 자동 설정이 꺼진다.
+역할에 따라 아래 의존성을 서비스에 추가한다. common-2pc-xa는 이것들을 `compileOnly`로만 갖고 있어서, 없으면 해당 자동 설정이 꺼진다.
 
 | 역할 | 추가 의존성 |
 |---|---|
@@ -443,7 +443,7 @@ twopc:
 static final String PRODUCT_PARTICIPANT = "productParticipant";   // participants 의 키와 같아야 한다
 static final String POINT_PARTICIPANT = "pointParticipant";
 
-private final XaParticipants xaParticipants;   // common-xa 자동 설정이 등록한 Bean
+private final XaParticipants xaParticipants;   // common-2pc-xa 자동 설정이 등록한 Bean
 
 @Transactional   // order DB + product + point 를 하나의 트랜잭션으로
 public void placeOrder(PlaceOrderCommand command) {

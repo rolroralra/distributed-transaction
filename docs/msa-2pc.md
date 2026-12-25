@@ -10,7 +10,7 @@
 | `server:msa-2pc:order` | 코디네이터 (Atomikos) | 8090 | `order_2pc` |
 | `server:msa-2pc:product` | 참여자 | 8092 | `product_2pc` |
 | `server:msa-2pc:point` | 참여자 | 8091 | `point_2pc` |
-| `common-module:common-xa` | XA 참여자 / 원격 XAResource 공통 코드 | - | - |
+| `common-module:common-2pc-xa` | XA 참여자 / 원격 XAResource 공통 코드 | - | - |
 
 ## 흐름
 
@@ -122,23 +122,23 @@ XA RECOVER;
 
 ## 구성 요소
 
-XA 구성은 common-xa 자동 설정이 한다. 각 서비스는 `application.yml` 에 `twopc.xa.*` 만 설정한다.
+XA 구성은 common-2pc-xa 자동 설정이 한다. 각 서비스는 `application.yml` 에 `twopc.xa.*` 만 설정한다.
 
 **코디네이터 (order)**
 
 | 클래스 | 위치 | 역할 |
 |---|---|---|
-| `AtomikosXaAutoConfiguration` | common-xa | Atomikos + Spring `JtaTransactionManager`, order DB 의 XA DataSource |
-| `RemoteXaTransactionalResource` | common-xa | 참여자를 Atomikos 리소스로 등록 (Xid 발급, 복구) |
-| `XaParticipants` | common-xa | 참여자를 현재 트랜잭션에 enlist 하고 prepare 호출 |
+| `AtomikosXaAutoConfiguration` | common-2pc-xa | Atomikos + Spring `JtaTransactionManager`, order DB 의 XA DataSource |
+| `RemoteXaTransactionalResource` | common-2pc-xa | 참여자를 Atomikos 리소스로 등록 (Xid 발급, 복구) |
+| `XaParticipants` | common-2pc-xa | 참여자를 현재 트랜잭션에 enlist 하고 prepare 호출 |
 | `OrderService#placeOrder` | order | product → point prepare → 주문 완료 (하나의 `@Transactional`) |
 
 **참여자 (product, point)**
 
 | 클래스 | 위치 | 역할 |
 |---|---|---|
-| `XaBranchExecutor` | common-xa | Xid 로 XA 브랜치 실행 + PREPARE, commit / rollback / recover |
-| `XaParticipantController` | common-xa | `/xa/commit`, `/xa/rollback`, `/xa/recover` |
+| `XaBranchExecutor` | common-2pc-xa | Xid 로 XA 브랜치 실행 + PREPARE, commit / rollback / recover |
+| `XaParticipantController` | common-2pc-xa | `/xa/commit`, `/xa/rollback`, `/xa/recover` |
 | `ProductXaRepository`, `PointXaRepository` | product, point | 조건부 UPDATE 로 검증 + 차감 |
 
 ## 결과
@@ -172,4 +172,4 @@ XA 구성은 common-xa 자동 설정이 한다. 각 서비스는 `application.ym
 
 [← 이전: MSA 데이터 불일치 문제](msa-consistency.md) · [목차](../README.md)
 
-관련 문서: [common-xa 모듈 (참여자 / 코디네이터 자동 설정)](../subprojects/common-module/common-xa/README.md) · [실행 가이드 - 애플리케이션 실행](getting-started.md#3-애플리케이션-실행)
+관련 문서: [common-2pc-xa 모듈 (참여자 / 코디네이터 자동 설정)](../subprojects/common-module/common-2pc-xa/README.md) · [실행 가이드 - 애플리케이션 실행](getting-started.md#3-애플리케이션-실행)

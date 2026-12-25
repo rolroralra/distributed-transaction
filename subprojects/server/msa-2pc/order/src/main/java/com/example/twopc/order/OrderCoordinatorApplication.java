@@ -13,7 +13,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * </ul>
  *
  * 각 서비스는 자기 DB 만 다루고, order 는 Xid 와 commit / rollback 결정만 전달한다.
- * Atomikos · XA DataSource · 참여자 등록은 common-xa 자동 설정이 한다 ({@code twopc.xa.coordinator.enabled=true}).
+ * Atomikos · XA DataSource · 참여자 등록은 common-2pc-xa 자동 설정이 한다 ({@code twopc.xa.coordinator.enabled=true}).
  */
 @SpringBootApplication
 public class OrderCoordinatorApplication {

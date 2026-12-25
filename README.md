@@ -17,7 +17,7 @@ Java 17 · Spring Boot 3.5 · Spring Data JPA · MySQL · Redis (Redisson / Lett
 | `server:point` | MSA 포인트 서비스 (port 8081) |
 | `server:msa-2pc:order` | 2PC 코디네이터. Atomikos 가 order DB 와 product/point 참여자를 하나의 JTA 트랜잭션으로 조율 (port 8090) |
 | `server:msa-2pc:product`, `server:msa-2pc:point` | 2PC XA 참여자. 코디네이터의 Xid 로 자기 DB 에 XA 브랜치를 prepare / commit (port 8092 / 8091) |
-| `common-module:common-xa` | HTTP 기반 XA 참여자 / 원격 XAResource 공통 모듈 |
+| `common-module:common-2pc-xa` | HTTP 기반 XA 참여자 / 원격 XAResource 공통 모듈 |
 | `common-module:common` | 공통 예외, DB 스키마/초기 데이터 SQL |
 | [`common-module:common-redis-lock`](subprojects/common-module/common-redis-lock/README.md) | `@DistributedLock` Redis 분산 락 |
 | [`common-module:common-optimistic-lock-retry`](subprojects/common-module/common-optimistic-lock-retry/README.md) | `@OptimisticLockRetry` 낙관적 락 충돌 재시도 |

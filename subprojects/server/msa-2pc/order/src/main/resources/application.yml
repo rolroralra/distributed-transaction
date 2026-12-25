@@ -24,7 +24,7 @@ spring:
       connect-timeout: 1s
       read-timeout: 5s
 
-# common-xa 자동 설정: Atomikos TM + order DB XA DataSource + HTTP 참여자 등록
+# common-2pc-xa 자동 설정: Atomikos TM + order DB XA DataSource + HTTP 참여자 등록
 twopc:
   xa:
     coordinator:
